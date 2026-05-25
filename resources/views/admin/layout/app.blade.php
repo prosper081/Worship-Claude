@@ -4,10 +4,11 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>School Portal | @yield('page_title', '')</title>
+    <title>Worship-Cloud | @yield('page_title', '')</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
     @stack('styles')
     <style>
         body {
@@ -126,7 +127,6 @@
             margin: 0;
         }
 
-        /* When the parent <li> has the class .open, show the nested menu */
         .nav-item.open .sidebar-dropdown-menu {
             display: block;
         }
@@ -134,7 +134,6 @@
         .sidebar-dropdown-menu li a {
             color: #94a3b8;
             padding: 10px 20px 10px 50px;
-            /* Extra padding on the left to indent */
             display: block;
             font-size: 0.9rem;
             text-decoration: none;
@@ -146,7 +145,6 @@
             background: #1e293b;
         }
 
-        /* The chevron arrow indicator */
         .dropdown-toggle-icon {
             margin-left: auto;
             transition: transform 0.3s;
@@ -158,12 +156,10 @@
             transform: rotate(180deg);
         }
 
-        /* Hide the chevron when the sidebar is collapsed */
         #sidebar.collapsed .dropdown-toggle-icon {
             display: none;
         }
 
-        /* When sidebar is collapsed, hide dropdown menus even if 'open' */
         #sidebar.collapsed .sidebar-dropdown-menu {
             display: none !important;
         }
@@ -235,7 +231,6 @@
                 display: block;
             }
 
-            /* Make navbar layout cleaner on small screens */
             .navbar h5.mb-0 {
                 font-size: 1.1rem;
             }
@@ -256,10 +251,12 @@
         <div id="content">
             <nav class="navbar navbar-expand-lg px-2 px-md-4 py-2 py-md-3 border-bottom bg-white">
                 <div class="container-fluid px-1 px-md-2">
-                    <div class="d-flex align-items-center">
-                        <button class="btn btn-light border-0 me-2 shadow-sm" id="sidebarToggle">
-                            <i class="fa-solid fa-bars fs-5"></i>
-                        </button>
+                    <div class="d-flex align-items-center justify-content-start w-100 px-3">
+                       <button class="btn btn-light border-0 me-2 shadow-sm" id="sidebarToggle" title="Toggle Sidebar">
+    <i class="fa-solid fa-bars"></i>
+</button>
+
+
                         {{-- back button --}}
                         <a href="{{ url()->previous() ?? route('admin.dashboard') }}"
                             class="btn btn-light border-0 mx-2 shadow-sm d-none d-md-inline-block" title="Go Back">
@@ -285,7 +282,7 @@
                                 <span
                                     class="me-2 fw-medium text-dark d-none d-sm-inline-block">{{ Auth::user()->name ?? 'Admin' }}</span>
                                 <div class="rounded-circle bg-primary text-white d-flex align-items-center justify-content-center shadow-sm"
-                                    style="width: 38px; height: 38px; font-size: 1.1rem;">
+                                    style="width: 60px; height: 38px; font-size: 1.1rem;">
                                     {{ substr(Auth::user()->name ?? 'A', 0, 1) }}
                                 </div>
                             </a>
@@ -295,8 +292,7 @@
                                 <li>
                                     <div class="px-4 py-3 border-bottom mb-2 bg-light rounded-top-4">
                                         <p class="mb-0 fw-bold text-dark">{{ Auth::user()->name ?? 'Admin User' }}</p>
-                                        <p class="mb-0 text-muted small">{{ Auth::user()->email ?? 'admin@waltech.sbs'
-                                            }}</p>
+                                        <p class="mb-0 text-muted small">{{ Auth::user()->email ?? 'admin@waltech.sbs' }}</p>
                                         <p class="mb-0 text-muted small">{{ Auth::user()->role ?? 'fetch role' }}</p>
                                     </div>
                                 </li>
@@ -332,9 +328,6 @@
                 </div>
             </nav>
 
-
-
-
             <main class="container-fluid p-2 p-md-4 flex-grow-1 overflow-y-auto">
                 @yield('content')
             </main>
@@ -344,18 +337,20 @@
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 
     <script>
-        // Sidebar Toggle Logic
+        // Sidebar Toggle Logic (with safety check)
         const sidebar = document.getElementById('sidebar');
         const toggleBtn = document.getElementById('sidebarToggle');
         const backdrop = document.getElementById('sidebarBackdrop');
 
         function toggleSidebar() {
+            // Safety: if sidebar element is missing, exit silently (nothing to adjust)
+            if (!sidebar) return;
+
             if (window.innerWidth <= 768) {
                 sidebar.classList.toggle('mobile-open');
                 backdrop.classList.toggle('show');
             } else {
                 sidebar.classList.toggle('collapsed');
-                // If sidebar collapses, forcefully close any open dropdowns to prevent visual bugs
                 if (sidebar.classList.contains('collapsed')) {
                     document.querySelectorAll('.has-dropdown.open').forEach(el => {
                         el.classList.remove('open');
@@ -364,12 +359,16 @@
             }
         }
 
-        toggleBtn.addEventListener('click', toggleSidebar);
+        if (toggleBtn) {
+            toggleBtn.addEventListener('click', toggleSidebar);
+        }
 
-        backdrop.addEventListener('click', () => {
-            sidebar.classList.remove('mobile-open');
-            backdrop.classList.remove('show');
-        });
+        if (backdrop) {
+            backdrop.addEventListener('click', () => {
+                if (sidebar) sidebar.classList.remove('mobile-open');
+                backdrop.classList.remove('show');
+            });
+        }
 
         // --- Sidebar Dropdown Menu Logic ---
         const dropdownToggles = document.querySelectorAll('.has-dropdown > .nav-link');
@@ -379,10 +378,8 @@
                 e.preventDefault();
 
                 // Only allow opening if the sidebar is NOT collapsed
-                if (!sidebar.classList.contains('collapsed')) {
+                if (sidebar && !sidebar.classList.contains('collapsed')) {
                     const parentItem = this.parentElement;
-
-                    // Toggle the 'open' class on the parent <li>
                     parentItem.classList.toggle('open');
                 }
             });
@@ -413,27 +410,7 @@
                 toastr.{{ $msg }}("{{ session($msg) }}");
             </script>
         @endif
-
     @endforeach
-
-    {{--
-    <script>
-        @if (session('success'))
-            toastr.success("{{ session('success') }}");
-        @endif
-
-        @if (session('error'))
-            toastr.error("{{ session('error') }}");
-        @endif
-
-        @if (session('info'))
-            toastr.info("{{ session('info') }}");
-        @endif
-
-        @if (session('warning'))
-            toastr.warning("{{ session('warning') }}");
-        @endif
-    </script> --}}
 </body>
 
 </html>

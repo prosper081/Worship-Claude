@@ -2,13 +2,17 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\Http\Request;
+use App\Models\PrayerRequest;
 
 class HomeController extends Controller
 {
     //function to show the home page
     public function index()
     {
-        return view('home');
+        $prayerRequests = PrayerRequest::where('is_enabled', true)
+            ->orderBy('created_at', 'desc')
+            ->get();
+
+        return view('home', compact('prayerRequests'));
     }
 }

@@ -8,6 +8,8 @@ use App\Http\Controllers\ServicesController;
 use App\Http\Controllers\TrainingController;
 use App\Http\Controllers\ContactController;
 use App\Models\User;
+use App\Http\Controllers\PublicHomeController;
+use App\Http\Controllers\PrayerController;
 use App\Http\Controllers\Admin\SessionController;
 
 /*|--------------------------------------------------------------------------
@@ -20,14 +22,8 @@ use App\Http\Controllers\Admin\SessionController;
 
 Route::get('/admin/activity', [SessionController::class, 'index'])->name('admin.activity');
 
-/*
-|--------------------------------------------------------------------------
-| The Routing Hub (Entry Point)
-|--------------------------------------------------------------------------
-*/
-Route::get('/', function () {
-    return redirect()->route('admin.dashboard');
-})->middleware(['auth'])->name('dashboard');
+// Prayer Request Routes
+Route::post('/prayer-request', [PrayerController::class, 'store'])->name('prayer.store');
 
 
 
@@ -42,6 +38,16 @@ Route::get('/admin/users', function () {
 })->middleware(['auth'])->name('admin.users');
 
 
+
+Route::get('/', [PublicHomeController::class, 'index'])->name('home');
+
+Route::get('/dashboard', function () {
+    if (auth()->user()?->role === 'superadmin') {
+        return redirect()->route('admin.dashboard');
+    }
+
+    return redirect('/home');
+})->middleware(['auth'])->name('dashboard');
 
 /*
 |--------------------------------------------------------------------------
